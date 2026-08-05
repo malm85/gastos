@@ -1,0 +1,32 @@
+import type { Expense } from '../types'
+import { isInPeriod } from '../lib/dates'
+import { formatMoney } from '../lib/format'
+
+interface Props {
+  expenses: Expense[]
+}
+
+export default function SummaryCards({ expenses }: Props) {
+  const now = new Date()
+  const total = (period: 'day' | 'week' | 'month') =>
+    expenses
+      .filter((e) => isInPeriod(e.date, period, now))
+      .reduce((sum, e) => sum + e.amount, 0)
+
+  const cards = [
+    { label: 'Hoy', value: total('day') },
+    { label: 'Esta semana', value: total('week') },
+    { label: 'Este mes', value: total('month') },
+  ]
+
+  return (
+    <div className="grid gap-3 sm:grid-cols-3">
+      {cards.map((card) => (
+        <div key={card.label} className="rounded-xl border border-slate-200 bg-white p-4">
+          <p className="text-xs uppercase tracking-wide text-slate-500">{card.label}</p>
+          <p className="mt-1 text-2xl font-semibold text-slate-900">{formatMoney(card.value)}</p>
+        </div>
+      ))}
+    </div>
+  )
+}

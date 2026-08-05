@@ -1,0 +1,173 @@
+import { useMemo, useRef, useState } from 'react'
+import ExpenseForm from './components/ExpenseForm'
+import ExpenseList from './components/ExpenseList'
+import SummaryCards from './components/SummaryCards'
+import CategoryChart from './components/CategoryChart'
+import { useLocalStorage } from './hooks/useLocalStorage'
+import { addPeriods, formatPeriodLabel, isInPeriod, periodStart } from './lib/dates'
+import { formatMoney } from './lib/format'
+import type { Expense, Period } from './types'
+
+const PERIODS: { value: Period; label: string }[] = [
+  { value: 'day', label: 'Diario' },
+  { value: 'week', label: 'Semanal' },
+  { value: 'month', label: 'Mensual' },
+]
+
+export default function App() {
+  const [expenses, setExpenses] = useLocalStorage<Expense[]>('gastos:expenses', [])
+  const [period, setPeriod] = useState<Period>('month')
+  const [reference, setReference] = useState(() => new Date())
+  const fileInput = useRef<HTMLInputElement>(null)
+
+  const visible = useMemo(
+    () => expenses.filter((expense) => isInPeriod(expense.date, period, reference)),
+    [expenses, period, reference],
+  )
+  const total = visible.reduce((sum, expense) => sum + expense.amount, 0)
+
+  function addExpense(expense: Expense) {
+    setExpenses((current) => [expense, ...current])
+  }
+
+  function deleteExpense(id: string) {
+    setExpenses((current) => current.filter((expense) => expense.id !== id))
+  }
+
+  function shiftPeriod(amount: number) {
+    setReference((current) => addPeriods(period, periodStart(period, current), amount))
+  }
+
+  function exportJson() {
+    const blob = new Blob([JSON.stringify(expenses, null, 2)], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = 'gastos.json'
+    link.click()
+    URL.revokeObjectURL(url)
+  }
+
+  async function importJson(file: File) {
+    try {
+      const parsed: unknown = JSON.parse(await file.text())
+      if (!Array.isArray(parsed)) return
+      const imported = parsed.filter(isExpense)
+      setExpenses((current) => {
+        const ids = new Set(current.map((expense) => expense.id))
+        return [...imported.filter((expense) => !ids.has(expense.id)), ...current]
+      })
+    } catch {
+      // archivo inválido: se ignora
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-900">
+      <div className="mx-auto flex max-w-4xl flex-col gap-6 px-4 py-10">
+        <header className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight">Mis gastos</h1>
+            <p className="text-sm text-slate-500">Todo se guarda en este navegador.</p>
+          </div>
+          <div className="flex gap-2 text-sm">
+            <button
+              onClick={exportJson}
+              className="rounded-lg border border-slate-200 bg-white px-3 py-2 transition hover:bg-slate-100"
+            >
+              Exportar
+            </button>
+            <button
+              onClick={() => fileInput.current?.click()}
+              className="rounded-lg border border-slate-200 bg-white px-3 py-2 transition hover:bg-slate-100"
+            >
+              Importar
+            </button>
+            <input
+              ref={fileInput}
+              type="file"
+              accept="application/json"
+              className="hidden"
+              onChange={(event) => {
+                const file = event.target.files?.[0]
+                if (file) void importJson(file)
+                event.target.value = ''
+              }}
+            />
+          </div>
+        </header>
+
+        <SummaryCards expenses={expenses} />
+
+        <section className="rounded-xl border border-slate-200 bg-white p-4">
+          <ExpenseForm onAdd={addExpense} />
+        </section>
+
+        <section className="rounded-xl border border-slate-200 bg-white p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex rounded-lg bg-slate-100 p-1 text-sm">
+              {PERIODS.map((option) => (
+                <button
+                  key={option.value}
+                  onClick={() => setPeriod(option.value)}
+                  className={
+                    'rounded-md px-3 py-1.5 transition ' +
+                    (period === option.value
+                      ? 'bg-white font-medium text-slate-900 shadow-sm'
+                      : 'text-slate-500 hover:text-slate-900')
+                  }
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+            <div className="flex items-center gap-2 text-sm">
+              <button
+                onClick={() => shiftPeriod(-1)}
+                aria-label="Período anterior"
+                className="rounded-md border border-slate-200 px-2 py-1 transition hover:bg-slate-100"
+              >
+                ‹
+              </button>
+              <span className="min-w-40 text-center capitalize text-slate-600">
+                {formatPeriodLabel(period, reference)}
+              </span>
+              <button
+                onClick={() => shiftPeriod(1)}
+                aria-label="Período siguiente"
+                className="rounded-md border border-slate-200 px-2 py-1 transition hover:bg-slate-100"
+              >
+                ›
+              </button>
+            </div>
+          </div>
+
+          <p className="mt-4 text-sm text-slate-500">
+            Total del período:{' '}
+            <span className="text-base font-semibold text-slate-900">{formatMoney(total)}</span>
+          </p>
+
+          <div className="mt-4">
+            <CategoryChart expenses={visible} />
+          </div>
+
+          <div className="mt-4 border-t border-slate-100 pt-2">
+            <ExpenseList expenses={visible} onDelete={deleteExpense} />
+          </div>
+        </section>
+      </div>
+    </div>
+  )
+}
+
+function isExpense(value: unknown): value is Expense {
+  if (typeof value !== 'object' || value === null) return false
+  const candidate = value as Record<string, unknown>
+  return (
+    typeof candidate.id === 'string' &&
+    typeof candidate.amount === 'number' &&
+    typeof candidate.category === 'string' &&
+    typeof candidate.note === 'string' &&
+    typeof candidate.date === 'string'
+  )
+}
