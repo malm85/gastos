@@ -1,12 +1,14 @@
 import type { Expense } from '../types'
 import { isInPeriod } from '../lib/dates'
 import { formatMoney } from '../lib/format'
+import { useCurrency } from '../context/currency'
 
 interface Props {
   expenses: Expense[]
 }
 
 export default function SummaryCards({ expenses }: Props) {
+  const currency = useCurrency()
   const now = new Date()
   const total = (period: 'day' | 'week' | 'month') =>
     expenses
@@ -22,9 +24,9 @@ export default function SummaryCards({ expenses }: Props) {
   return (
     <div className="grid gap-3 sm:grid-cols-3">
       {cards.map((card) => (
-        <div key={card.label} className="rounded-xl border border-slate-200 bg-white p-4">
-          <p className="text-xs uppercase tracking-wide text-slate-500">{card.label}</p>
-          <p className="mt-1 text-2xl font-semibold text-slate-900">{formatMoney(card.value)}</p>
+        <div key={card.label} className="rounded-xl border border-slate-800 bg-slate-900 p-4">
+          <p className="text-xs uppercase tracking-wide text-slate-400">{card.label}</p>
+          <p className="mt-1 text-2xl font-semibold text-slate-100">{formatMoney(card.value, currency)}</p>
         </div>
       ))}
     </div>

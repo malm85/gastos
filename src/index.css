@@ -4,4 +4,6 @@
 
 html {
   font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color-scheme: dark;
+  background-color: #020617;
 }

@@ -33,12 +33,12 @@ export default function ExpenseForm({ onAdd }: Props) {
   }
 
   const field =
-    'w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-slate-900'
+    'w-full rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-slate-500'
 
   return (
     <form onSubmit={handleSubmit} className="grid gap-3 sm:grid-cols-[1fr_1fr_1fr_2fr_auto]">
       <label className="grid gap-1">
-        <span className="text-xs text-slate-500">Monto</span>
+        <span className="text-xs text-slate-400">Monto</span>
         <input
           className={field}
           inputMode="decimal"
@@ -48,7 +48,7 @@ export default function ExpenseForm({ onAdd }: Props) {
         />
       </label>
       <label className="grid gap-1">
-        <span className="text-xs text-slate-500">Categoría</span>
+        <span className="text-xs text-slate-400">Categoría</span>
         <select className={field} value={category} onChange={(e) => setCategory(e.target.value)}>
           {CATEGORIES.map((c) => (
             <option key={c} value={c}>
@@ -58,7 +58,7 @@ export default function ExpenseForm({ onAdd }: Props) {
         </select>
       </label>
       <label className="grid gap-1">
-        <span className="text-xs text-slate-500">Fecha</span>
+        <span className="text-xs text-slate-400">Fecha</span>
         <input
           className={field}
           type="date"
@@ -67,7 +67,7 @@ export default function ExpenseForm({ onAdd }: Props) {
         />
       </label>
       <label className="grid gap-1">
-        <span className="text-xs text-slate-500">Descripción</span>
+        <span className="text-xs text-slate-400">Descripción</span>
         <input
           className={field}
           placeholder="Opcional"
@@ -79,12 +79,12 @@ export default function ExpenseForm({ onAdd }: Props) {
         <span className="hidden text-xs sm:block">&nbsp;</span>
         <button
           type="submit"
-          className="rounded-lg bg-slate-900 px-5 py-2 text-sm font-medium text-white transition hover:bg-slate-700"
+          className="rounded-lg bg-slate-100 px-5 py-2 text-sm font-medium text-slate-900 transition hover:bg-white"
         >
           Agregar
         </button>
       </div>
-      {error && <p className="text-sm text-red-600 sm:col-span-5">{error}</p>}
+      {error && <p className="text-sm text-red-400 sm:col-span-5">{error}</p>}
     </form>
   )
 }
