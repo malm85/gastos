@@ -87,19 +87,19 @@ export default function App() {
 
   return (
     <CurrencyContext.Provider value={currency}>
-      <div className="min-h-screen bg-slate-50 text-slate-900">
+      <div className="min-h-screen bg-slate-950 text-slate-100">
         <div className="mx-auto flex max-w-4xl flex-col gap-6 px-4 py-10">
           <header className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h1 className="text-2xl font-semibold tracking-tight">Mis gastos</h1>
-              <p className="text-sm text-slate-500">Todo se guarda en este navegador.</p>
+              <p className="text-sm text-slate-400">Todo se guarda en este navegador.</p>
             </div>
             <div className="flex gap-2 text-sm">
               <select
                 aria-label="Moneda"
                 value={currency}
                 onChange={(event) => setCurrency(event.target.value)}
-                className="rounded-lg border border-slate-200 bg-white px-3 py-2 outline-none transition hover:bg-slate-100 focus:border-slate-900"
+                className="rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 outline-none transition hover:bg-slate-800 focus:border-slate-500"
               >
                 {CURRENCIES.map((option) => (
                   <option key={option.code} value={option.code}>
@@ -109,13 +109,13 @@ export default function App() {
               </select>
               <button
                 onClick={exportJson}
-                className="rounded-lg border border-slate-200 bg-white px-3 py-2 transition hover:bg-slate-100"
+                className="rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 transition hover:bg-slate-800"
               >
                 Exportar
               </button>
               <button
                 onClick={() => fileInput.current?.click()}
-                className="rounded-lg border border-slate-200 bg-white px-3 py-2 transition hover:bg-slate-100"
+                className="rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 transition hover:bg-slate-800"
               >
                 Importar
               </button>
@@ -139,8 +139,8 @@ export default function App() {
               className={
                 'rounded-lg border px-3 py-2 text-sm ' +
                 (notice.type === 'error'
-                  ? 'border-red-200 bg-red-50 text-red-700'
-                  : 'border-emerald-200 bg-emerald-50 text-emerald-700')
+                  ? 'border-red-900 bg-red-950 text-red-300'
+                  : 'border-emerald-900 bg-emerald-950 text-emerald-300')
               }
             >
               {notice.text}
@@ -149,13 +149,13 @@ export default function App() {
 
           <SummaryCards expenses={expenses} />
 
-          <section className="rounded-xl border border-slate-200 bg-white p-4">
+          <section className="rounded-xl border border-slate-800 bg-slate-900 p-4">
             <ExpenseForm onAdd={addExpense} />
           </section>
 
-          <section className="rounded-xl border border-slate-200 bg-white p-4">
+          <section className="rounded-xl border border-slate-800 bg-slate-900 p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex rounded-lg bg-slate-100 p-1 text-sm">
+              <div className="flex rounded-lg bg-slate-800 p-1 text-sm">
                 {PERIODS.map((option) => (
                   <button
                     key={option.value}
@@ -163,8 +163,8 @@ export default function App() {
                     className={
                       'rounded-md px-3 py-1.5 transition ' +
                       (period === option.value
-                        ? 'bg-white font-medium text-slate-900 shadow-sm'
-                        : 'text-slate-500 hover:text-slate-900')
+                        ? 'bg-slate-950 font-medium text-slate-100 shadow-sm'
+                        : 'text-slate-400 hover:text-slate-100')
                     }
                   >
                     {option.label}
@@ -175,26 +175,26 @@ export default function App() {
                 <button
                   onClick={() => shiftPeriod(-1)}
                   aria-label="Período anterior"
-                  className="rounded-md border border-slate-200 px-2 py-1 transition hover:bg-slate-100"
+                  className="rounded-md border border-slate-800 px-2 py-1 transition hover:bg-slate-800"
                 >
                   ‹
                 </button>
-                <span className="min-w-40 text-center capitalize text-slate-600">
+                <span className="min-w-40 text-center capitalize text-slate-300">
                   {formatPeriodLabel(period, reference)}
                 </span>
                 <button
                   onClick={() => shiftPeriod(1)}
                   aria-label="Período siguiente"
-                  className="rounded-md border border-slate-200 px-2 py-1 transition hover:bg-slate-100"
+                  className="rounded-md border border-slate-800 px-2 py-1 transition hover:bg-slate-800"
                 >
                   ›
                 </button>
               </div>
             </div>
 
-            <p className="mt-4 text-sm text-slate-500">
+            <p className="mt-4 text-sm text-slate-400">
               Total del período:{' '}
-              <span className="text-base font-semibold text-slate-900">
+              <span className="text-base font-semibold text-slate-100">
                 {formatMoney(total, currency)}
               </span>
             </p>
@@ -203,7 +203,7 @@ export default function App() {
               <CategoryChart expenses={visible} />
             </div>
 
-            <div className="mt-4 border-t border-slate-100 pt-2">
+            <div className="mt-4 border-t border-slate-800 pt-2">
               <ExpenseList expenses={visible} onDelete={deleteExpense} />
             </div>
           </section>
