@@ -27,7 +27,7 @@ export default function CategoryChart({ expenses }: Props) {
           <XAxis dataKey="category" tickLine={false} axisLine={false} fontSize={12} />
           <YAxis tickLine={false} axisLine={false} fontSize={12} width={60} />
           <Tooltip formatter={(value) => formatMoney(Number(value))} />
-          <Bar dataKey="total" fill="#0f172a" radius={[6, 6, 0, 0]} />
+          <Bar dataKey="total" fill="#0f172a" radius={[6, 6, 0, 0]} maxBarSize={64} />
         </BarChart>
       </ResponsiveContainer>
     </div>
