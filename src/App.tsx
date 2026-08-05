@@ -9,6 +9,11 @@ import { CURRENCIES, formatMoney } from './lib/format'
 import { CurrencyContext } from './context/currency'
 import type { Expense, Period } from './types'
 
+interface Notice {
+  type: 'success' | 'error'
+  text: string
+}
+
 const PERIODS: { value: Period; label: string }[] = [
   { value: 'day', label: 'Diario' },
   { value: 'week', label: 'Semanal' },
@@ -20,6 +25,7 @@ export default function App() {
   const [currency, setCurrency] = useLocalStorage<string>('gastos:currency', 'USD')
   const [period, setPeriod] = useState<Period>('month')
   const [reference, setReference] = useState(() => new Date())
+  const [notice, setNotice] = useState<Notice | null>(null)
   const fileInput = useRef<HTMLInputElement>(null)
 
   const visible = useMemo(
@@ -51,17 +57,32 @@ export default function App() {
   }
 
   async function importJson(file: File) {
+    let parsed: unknown
     try {
-      const parsed: unknown = JSON.parse(await file.text())
-      if (!Array.isArray(parsed)) return
-      const imported = parsed.filter(isExpense)
-      setExpenses((current) => {
-        const ids = new Set(current.map((expense) => expense.id))
-        return [...imported.filter((expense) => !ids.has(expense.id)), ...current]
-      })
+      parsed = JSON.parse(await file.text())
     } catch {
-      // archivo inválido: se ignora
+      setNotice({ type: 'error', text: 'El archivo no es un JSON válido.' })
+      return
     }
+    if (!Array.isArray(parsed)) {
+      setNotice({ type: 'error', text: 'El archivo no tiene el formato esperado.' })
+      return
+    }
+    const imported = parsed.filter(isExpense)
+    if (imported.length === 0) {
+      setNotice({ type: 'error', text: 'El archivo no contiene gastos válidos.' })
+      return
+    }
+    const ids = new Set(expenses.map((expense) => expense.id))
+    const nuevos = imported.filter((expense) => !ids.has(expense.id))
+    setExpenses((current) => [...nuevos, ...current])
+    setNotice({
+      type: 'success',
+      text:
+        nuevos.length === 0
+          ? 'Los gastos del archivo ya estaban registrados.'
+          : `Se importaron ${nuevos.length} gasto(s).`,
+    })
   }
 
   return (
@@ -111,6 +132,20 @@ export default function App() {
               />
             </div>
           </header>
+
+          {notice && (
+            <p
+              role="status"
+              className={
+                'rounded-lg border px-3 py-2 text-sm ' +
+                (notice.type === 'error'
+                  ? 'border-red-200 bg-red-50 text-red-700'
+                  : 'border-emerald-200 bg-emerald-50 text-emerald-700')
+              }
+            >
+              {notice.text}
+            </p>
+          )}
 
           <SummaryCards expenses={expenses} />
 
@@ -164,7 +199,7 @@ export default function App() {
               </span>
             </p>
 
-            <div className="mt-4">
+            <div className="mt-4 overflow-hidden">
               <CategoryChart expenses={visible} />
             </div>
 
